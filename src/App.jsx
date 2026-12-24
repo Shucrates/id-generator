@@ -7,6 +7,8 @@ import LandingPage from './components/LandingPage';
 import TemplatePicker from './components/TemplatePicker';
 import ThankYouPage from './components/ThankYouPage';
 import { TEMPLATES } from './config/templates';
+import { getTemplateImageUrls } from './config/templateImages';
+import { loadImage } from './utils/imageUtils';
 import { playRetroClickSound } from './utils/soundUtils';
 import { ArrowLeft } from 'lucide-react';
 
@@ -72,33 +74,11 @@ export default function App() {
     window.history.pushState({ screen, templateId }, '', `/${hash}`);
   }, [selectedTemplateId]);
 
-  /* ── Pre-cache template images for instant rendering ── */
+  /* ── Pre-cache the open template's images so editor toggles stay instant ── */
   useEffect(() => {
-    const preloadedImages = [
-      '/richard-parker-default-front.png?v=2',
-      '/richard-parker-default-front-notch.png?v=2',
-      '/oscorp-custom-front-clean.png?v=2',
-      '/oscorp-custom-front-clean-notch.png?v=2',
-      '/oscorp-back-symbol.png?v=2',
-      '/oscorp-back-symbol-notch.png?v=2',
-      '/oscorp-custom-back.png?v=2',
-      '/richard-parker-default-back.png?v=2',
-      '/oscorp-back-qr-notch.png?v=2',
-      '/tva-loki-card-stacked.png?v=2',
-      '/tva-loki-default-front.png?v=2',
-      '/tva-loki-back.png?v=2',
-      '/tva-loki-custom-front.png?v=2',
-      '/mclovin-card-stacked.png',
-      '/mclovin-default-front.png',
-      '/mclovin-default-back.png',
-      '/mclovin-custom-front.png',
-      '/mclovin-custom-back.png'
-    ];
-    preloadedImages.forEach((url) => {
-      const img = new Image();
-      img.src = url;
-    });
-  }, []);
+    if (currentScreen !== 'editor') return;
+    getTemplateImageUrls(selectedTemplateId).forEach(loadImage);
+  }, [currentScreen, selectedTemplateId]);
 
   /* ── Listen for browser back / forward ── */
   useEffect(() => {
